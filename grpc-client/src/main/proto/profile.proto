@@ -1,0 +1,316 @@
+syntax = "proto3";
+
+package profile;
+
+option java_package = "com.organization.java.profile.service.grpc";
+option java_multiple_files = true;
+
+// Enums
+enum PrimaryStatus {
+  INACTIVE = 0;
+  ACTIVE = 1;
+  PENDING_ACTIVATION = 2;
+  PENDING_REACTIVATION = 3;
+  SUSPENDED = 4;
+  CLOSED = 5;
+}
+
+enum SubStatus {
+  CVL_KYC_PENDING = 0;
+  CVL_KYC_STARTED = 1;
+  CVL_KYC_SUCCESSFUL = 2;
+  CVL_KYC_REJECTED = 3;
+  CDSL_PENDING = 4;
+  CDSL_STARTED = 5;
+  CDSL_SUCCESSFUL = 6;
+  CDSL_REJECTED = 7;
+  EXCHANGE_PENDING = 8;
+  EXCHANGE_STARTED = 9;
+  EXCHANGE_SUCCESSFUL = 10;
+  EXCHANGE_REJECTED = 11;
+  OMS_PENDING = 12;
+  OMS_STARTED = 13;
+  OMS_SUCCESSFUL = 14;
+  OMS_REJECTED = 15;
+  DDPI_PENDING = 16;
+  DDPI_SUBMITTED = 17;
+  DDPI_ACTIVE = 18;
+  DDPI_REJECTED = 19;
+}
+
+enum BankAccountType {
+  SAVINGS = 0;
+  CURRENT = 1;
+  NRI = 2;
+  NRO = 3;
+}
+
+enum AddressType {
+  PERMANENT = 0;
+  CORRESPONDENCE = 1;
+}
+
+enum DDPIStatus {
+  DDPI_STATUS_PENDING = 0;
+  DDPI_STATUS_SUBMITTED = 1;
+  DDPI_STATUS_ACTIVE = 2;
+  DDPI_STATUS_REJECTED = 3;
+}
+
+// Bank Account Message
+message BankAccountInfo {
+  int64 id = 1;
+  string account_number = 2;
+  BankAccountType account_type = 3;
+  string bank_name = 4;
+  string bank_branch = 5;
+  string ifsc_code = 6;
+  bool is_primary = 7;
+  bool is_active = 8;
+  string micr_code = 9;
+  string account_holder_name = 10;
+  string created_date = 11;
+  string updated_date = 12;
+}
+
+// Address Message
+message AddressInfo {
+  int64 id = 1;
+  AddressType address_type = 2;
+  string address_line_1 = 3;
+  string address_line_2 = 4;
+  string city = 5;
+  string state = 6;
+  string pin_code = 7;
+  string country = 8;
+  string landmark = 9;
+  bool is_active = 10;
+  string created_date = 11;
+  string updated_date = 12;
+}
+
+// DDPI Details Message
+message DDPIDetailsInfo {
+  int64 id = 1;
+  DDPIStatus ddpi_status = 2;
+  string submission_date = 3;
+  string activation_date = 4;
+  string expiry_date = 5;
+  map<string, string> securities_limits = 6;
+  bool is_tpin_enabled = 7;
+  string ddpi_document_url = 8;
+  string created_date = 9;
+  string updated_date = 10;
+}
+
+// Trading Permissions Message
+message TradingPermissionsInfo {
+  int64 id = 1;
+  bool equity_trading = 2;
+  bool derivatives_trading = 3;
+  bool commodity_trading = 4;
+  bool currency_trading = 5;
+  bool mutual_funds = 6;
+  bool ipo_trading = 7;
+  bool margin_trading = 8;
+  bool intraday_trading = 9;
+  bool delivery_trading = 10;
+  string permissions_granted_date = 11;
+  string last_updated_date = 12;
+  string created_date = 13;
+}
+
+// Document Reference message
+message DocumentReferenceInfo {
+  int64 id = 1;
+  string document_type = 2;
+  string document_url = 3;
+  string created_date = 4;
+}
+
+// Core Profile info (lightweight)
+message ProfileInfo {
+  int64 id = 1;
+  string profile_id = 2;
+  string boid = 3;
+  string ucc = 4;
+  string username = 5;
+  string email = 6;
+  string first_name = 7;
+  string last_name = 8;
+  string phone_number = 9;
+  string date_of_birth = 10;
+  string status = 11;
+  string api_version = 12;
+  string created_date = 13;
+  string updated_date = 14;
+}
+
+// Enhanced Profile information message (full detail)
+message EnhancedProfileInfo {
+  int64 id = 1;
+  string profile_id = 2;
+  string boid = 3;
+  string ucc = 4;
+  string username = 5;
+  string email = 6;
+  string first_name = 7;
+  string last_name = 8;
+  string phone_number = 9;
+  string date_of_birth = 10;
+  string pan_card = 11;
+  string demat_account_number = 12;
+  PrimaryStatus primary_status = 13;
+  SubStatus sub_status = 14;
+  string api_version = 15;
+  string created_date = 16;
+  string updated_date = 17;
+
+  repeated BankAccountInfo bank_accounts = 18;
+  repeated AddressInfo addresses = 19;
+  DDPIDetailsInfo ddpi_details = 20;
+  TradingPermissionsInfo trading_permissions = 21;
+  repeated DocumentReferenceInfo documents = 22;
+}
+
+// Request messages
+message GetProfileRequest {
+  int64 profile_id = 1;
+}
+
+message GetProfileByProfileIdRequest {
+  string profile_id = 1;
+}
+
+message GetProfileByUccRequest {
+  string ucc = 1;
+}
+
+message GetAllProfilesRequest {
+  string api_version = 1; // Optional: filter by API version
+}
+
+message UpdateProfileStatusRequest {
+  int64 profile_id = 1;
+  string status = 2;
+}
+
+message CreateProfileRequest {
+  ProfileInfo profile = 1;
+}
+
+message CreateProfileWithDetailsRequest {
+  EnhancedProfileInfo profile = 1;
+}
+
+message UpdateUserContactInfoRequest {
+  int64 profile_id = 1;
+  string email = 2;
+  string phone_number = 3;
+}
+
+message ManageBankAccountRequest {
+  int64 profile_id = 1;
+  BankAccountInfo bank_account = 2;
+  string operation = 3; // ADD, UPDATE, REMOVE
+}
+
+message ManageAddressRequest {
+  int64 profile_id = 1;
+  AddressInfo address = 2;
+  string operation = 3; // ADD, UPDATE, REMOVE
+}
+
+message UpdateDDPIStatusRequest {
+  int64 profile_id = 1;
+  DDPIStatus ddpi_status = 2;
+  string ddpi_document_url = 3;
+  map<string, string> securities_limits = 4;
+}
+
+message UpdateTradingPermissionsRequest {
+  int64 profile_id = 1;
+  TradingPermissionsInfo trading_permissions = 2;
+}
+
+message BatchGetProfilesRequest {
+  repeated int64 profile_ids = 1;
+}
+
+message BatchUpdateProfileStatusRequest {
+  repeated int64 profile_ids = 1;
+  PrimaryStatus primary_status = 2;
+  SubStatus sub_status = 3;
+}
+
+message AddDocumentReferenceRequest {
+  string profile_id = 1;
+  DocumentReferenceInfo document = 2;
+}
+
+// Response messages
+message ProfileResponse {
+  ProfileInfo profile = 1;
+  string message = 2;
+}
+
+message EnhancedProfileResponse {
+  EnhancedProfileInfo profile = 1;
+  string message = 2;
+}
+
+message ProfilesResponse {
+  repeated ProfileInfo profiles = 1;
+  string message = 2;
+}
+
+message StatusUpdateResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message BatchProfilesResponse {
+  repeated EnhancedProfileInfo profiles = 1;
+  repeated string errors = 2;
+  string message = 3;
+}
+
+message BatchProfileStatusUpdateResponse {
+  repeated int64 successful_updates = 1;
+  repeated int64 failed_updates = 2;
+  repeated string errors = 3;
+  string message = 4;
+}
+
+message OperationResponse {
+  bool success = 1;
+  string message = 2;
+  repeated string errors = 3;
+}
+
+// Profile service definition
+service ProfileService {
+  // Core profile operations
+  rpc GetProfile(GetProfileRequest) returns (ProfileResponse);
+  rpc GetProfileByProfileId(GetProfileByProfileIdRequest) returns (ProfileResponse);
+  rpc GetProfileByUcc(GetProfileByUccRequest) returns (ProfileResponse);
+  rpc GetAllProfiles(GetAllProfilesRequest) returns (ProfilesResponse);
+  rpc UpdateProfileStatus(UpdateProfileStatusRequest) returns (StatusUpdateResponse);
+  rpc CreateProfile(CreateProfileRequest) returns (ProfileResponse);
+
+  // Enhanced profile operations
+  rpc GetEnhancedProfile(GetProfileRequest) returns (EnhancedProfileResponse);
+  rpc GetEnhancedProfileByProfileId(GetProfileByProfileIdRequest) returns (EnhancedProfileResponse);
+  rpc GetEnhancedProfileByUcc(GetProfileByUccRequest) returns (EnhancedProfileResponse);
+  rpc CreateProfileWithDetails(CreateProfileWithDetailsRequest) returns (EnhancedProfileResponse);
+  rpc UpdateUserContactInfo(UpdateUserContactInfoRequest) returns (OperationResponse);
+  rpc ManageBankAccount(ManageBankAccountRequest) returns (OperationResponse);
+  rpc ManageAddress(ManageAddressRequest) returns (OperationResponse);
+  rpc UpdateDDPIStatus(UpdateDDPIStatusRequest) returns (OperationResponse);
+  rpc UpdateTradingPermissions(UpdateTradingPermissionsRequest) returns (OperationResponse);
+  rpc AddDocumentReference(AddDocumentReferenceRequest) returns (OperationResponse);
+
+  // Batch operations
+  rpc BatchGetProfiles(BatchGetProfilesRequest) returns (BatchProfilesResponse);
+  rpc BatchUpdateProfileStatus(BatchUpdateProfileStatusRequest) returns (BatchProfileStatusUpdateResponse);
+}

@@ -1,0 +1,43 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: account-management-service
+  
+  grpc:
+    server:
+      port: 9091
+
+# Profile Service Configuration
+profile:
+  service:
+    grpc:
+      host: localhost
+      port: 9090
+
+# Account Modification Service Configuration
+account-modification:
+  service:
+    grpc:
+      host: localhost
+      port: 9092
+
+# Management Endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging Configuration
+logging:
+  level:
+    com.organization.java.account.management.service: DEBUG
+    io.grpc: INFO
+    org.springframework.grpc: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

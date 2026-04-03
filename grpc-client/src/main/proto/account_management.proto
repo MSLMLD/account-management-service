@@ -1,0 +1,179 @@
+syntax = "proto3";
+
+package account_management;
+
+option java_package = "com.organization.java.account.management.service.grpc";
+option java_multiple_files = true;
+
+// Request/Response messages for profile operations
+message GetProfileRequest {
+    string profile_id = 1;
+}
+
+message EnhancedProfileResponse {
+    bool success = 1;
+    string message = 2;
+    EnhancedProfileInfo profile = 3;
+}
+
+message EnhancedProfileInfo {
+    int64 id = 1;
+    string profile_id = 2;
+    string boid = 3;
+    string ucc = 4;
+    string username = 5;
+    string email = 6;
+    string first_name = 7;
+    string last_name = 8;
+    string phone_number = 9;
+    string date_of_birth = 10;
+    string pan_card = 11;
+    string demat_account_number = 12;
+    string primary_status = 13;
+    string sub_status = 14;
+    string api_version = 15;
+    string created_date = 16;
+    string updated_date = 17;
+    
+    repeated BankAccountInfo bank_accounts = 18;
+    repeated AddressInfo addresses = 19;
+    DDPIDetailsInfo ddpi_details = 20;
+    TradingPermissionsInfo trading_permissions = 21;
+}
+
+message BankAccountInfo {
+    int64 id = 1;
+    string account_number = 2;
+    string account_type = 3;
+    string bank_name = 4;
+    string bank_branch = 5;
+    string ifsc_code = 6;
+    string micr_code = 7;
+    bool is_primary = 8;
+    bool is_active = 9;
+    string account_holder_name = 10;
+}
+
+message AddressInfo {
+    int64 id = 1;
+    string address_type = 2;
+    string address_line_1 = 3;
+    string address_line_2 = 4;
+    string city = 5;
+    string state = 6;
+    string country = 7;
+    string pin_code = 8;
+    bool is_active = 9;
+}
+
+message DDPIDetailsInfo {
+    int64 id = 1;
+    string ddpi_status = 2;
+    string submission_date = 3;
+    string activation_date = 4;
+    string expiry_date = 5;
+    bool is_tp_in_enabled = 6;
+    string document_url = 7;
+    repeated DDPISecuritiesLimit securities_limits = 8;
+}
+
+message DDPISecuritiesLimit {
+    int64 id = 1;
+    string isin_code = 2;
+    string security_name = 3;
+    double limit_amount = 4;
+    string limit_type = 5;
+}
+
+message TradingPermissionsInfo {
+    int64 id = 1;
+    bool equity_trading = 2;
+    bool derivatives_trading = 3;
+    bool commodity_trading = 4;
+    bool currency_trading = 5;
+    bool mutual_funds = 6;
+    bool ipo_trading = 7;
+    bool margin_trading = 8;
+    bool intraday_trading = 9;
+    bool delivery_trading = 10;
+    string permissions_granted_date = 11;
+}
+
+// Modification request messages
+message ModificationRequest {
+    string profile_id = 1;
+    string modification_type = 2;
+    string modification_data = 3;
+}
+
+message ModificationDataResponse {
+    bool success = 1;
+    string message = 2;
+    string complete_profile_data = 3;
+    string modification_package = 4;
+}
+
+// Sync request messages
+message SyncRequest {
+    string profile_id = 1;
+    string modification_data = 2;
+    string profile_version = 3;
+}
+
+message SyncResponse {
+    bool success = 1;
+    string message = 2;
+    string new_profile_version = 3;
+}
+
+// Status request messages
+message StatusRequest {
+    string profile_id = 1;
+    string modification_type = 2;
+}
+
+message StatusResponse {
+    bool success = 1;
+    string message = 2;
+    string status = 3;
+    string last_updated = 4;
+}
+
+// Service definition
+service AccountManagementService {
+    rpc GetCompleteProfile(GetProfileRequest) returns (EnhancedProfileResponse);
+    rpc PrepareModificationData(ModificationRequest) returns (ModificationDataResponse);
+    rpc SyncProfileChanges(SyncRequest) returns (SyncResponse);
+    rpc GetModificationStatus(StatusRequest) returns (StatusResponse);
+    
+    // Update methods
+    rpc UpdateMobile(UpdateMobileRequest) returns (UpdateProfileResponse);
+    rpc UpdateEmail(UpdateEmailRequest) returns (UpdateProfileResponse);
+    rpc UpdateAddress(UpdateAddressRequest) returns (UpdateProfileResponse);
+    rpc UpdateBankAccount(UpdateBankAccountRequest) returns (UpdateProfileResponse);
+}
+
+message UpdateMobileRequest {
+    string user_id = 1;
+    string mobile_number = 2;
+}
+
+message UpdateEmailRequest {
+    string user_id = 1;
+    string email = 2;
+}
+
+message UpdateAddressRequest {
+    string user_id = 1;
+    AddressInfo address_info = 2;
+}
+
+message UpdateBankAccountRequest {
+    string user_id = 1;
+    BankAccountInfo bank_account_info = 2;
+}
+
+message UpdateProfileResponse {
+    bool success = 1;
+    string message = 2;
+}
